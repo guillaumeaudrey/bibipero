@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BIBIPERO — WEB V1</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">🍻 <strong>BIBIPERO</strong> <span class="muted">WEB V1</span> <span id="adminPill" class="muted small hidden">— ADMIN</span></div>
+  <div class="topbar-actions">
+    <button id="btnRank" class="btn secondary">🏆 Classement</button>
+    <button id="btnReset" class="btn danger">♻️ Reset</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel">
+    <h2>Partie</h2>
+
+    <div class="row">
+      <label>Nombre de joueurs</label>
+      <select id="playerCount"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option></select>
+      <button id="btnCreatePlayers" class="btn">Créer</button>
+    </div>
+
+    <div id="playersForm" class="players-form"></div>
+
+    <div class="row">
+      <button id="btnStart" class="btn primary">▶️ Démarrer</button>
+      <button id="btnRoll" class="btn primary" disabled>🎲 Lancer le dé</button>
+    </div>
+
+    <div class="status">
+      <div><span class="muted">Tour :</span> <strong id="turnLabel">—</strong></div>
+      <div><span class="muted">Dé :</span> <strong id="diceLabel">—</strong></div>
+      <div><span class="muted">Case :</span> <strong id="tileLabel">—</strong></div>
+    </div>
+
+    <div class="log" id="log"></div>
+    <p class="hint">🍻 Compteurs 100% automatiques (aucune modification manuelle). 👑 = proprio.</p>
+
+    <div id="adminBox" class="adminPanel hidden">
+      <div class="row" style="margin:0 0 10px 0">
+        <strong>🔧 Admin calibrage</strong>
+        <span class="muted small">Ouvre avec <code>?admin=1</code></span>
+      </div>
+      <div class="row">
+        <button id="btnExport" class="btn primary">📋 Export positions</button>
+        <button id="btnResetPos" class="btn secondary">♻️ Reset positions</button>
+      </div>
+      <textarea id="exportArea" class="codebox" readonly placeholder="Ici le JSON des positions..."></textarea>
+      <p class="muted small">Déplace les pastilles 1..31 et <strong>S</strong>. Sauvegarde auto.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="board" id="board">
+      <img id="boardImg" src="plateau.png" alt="Plateau BIBIPERO" />
+      <div id="markersLayer" class="layer"></div>
+      <div id="pawnsLayer" class="layer"></div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Action</div>
+      <button id="modalClose" class="btn secondary">OK</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-line"><span class="tag" id="modalTile">Case —</span></div>
+      <div class="modal-text" id="modalText"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+window.BIBIPERO_TILE_POSITIONS = {"1": {"x": 0.7857142857142857, "y": 0.9}, "2": {"x": 0.6428571428571429, "y": 0.9}, "3": {"x": 0.5, "y": 0.9}, "4": {"x": 0.35714285714285715, "y": 0.9}, "5": {"x": 0.21428571428571427, "y": 0.9}, "6": {"x": 0.07142857142857142, "y": 0.9}, "7": {"x": 0.07142857142857142, "y": 0.7}, "8": {"x": 0.07142857142857142, "y": 0.5}, "9": {"x": 0.07142857142857142, "y": 0.3}, "10": {"x": 0.07142857142857142, "y": 0.1}, "11": {"x": 0.21428571428571427, "y": 0.1}, "12": {"x": 0.35714285714285715, "y": 0.1}, "13": {"x": 0.5, "y": 0.1}, "14": {"x": 0.6428571428571429, "y": 0.1}, "15": {"x": 0.7857142857142857, "y": 0.1}, "16": {"x": 0.9285714285714286, "y": 0.1}, "17": {"x": 0.9285714285714286, "y": 0.3}, "18": {"x": 0.9285714285714286, "y": 0.5}, "19": {"x": 0.9285714285714286, "y": 0.7}, "20": {"x": 0.7857142857142857, "y": 0.7}, "21": {"x": 0.6428571428571429, "y": 0.7}, "22": {"x": 0.5, "y": 0.7}, "23": {"x": 0.35714285714285715, "y": 0.7}, "24": {"x": 0.21428571428571427, "y": 0.7}, "25": {"x": 0.21428571428571427, "y": 0.5}, "26": {"x": 0.21428571428571427, "y": 0.3}, "27": {"x": 0.35714285714285715, "y": 0.3}, "28": {"x": 0.5, "y": 0.3}, "29": {"x": 0.6428571428571429, "y": 0.3}, "30": {"x": 0.7857142857142857, "y": 0.3}, "31": {"x": 0.7857142857142857, "y": 0.5}};
+window.BIBIPERO_START_POS = {"x": 0.9285714285714286, "y": 0.9};
+window.BIBIPERO_CASES = {"start": {"text": "DÉPART : Bois (+1 automatique), puis lance le dé."}, "1": {"text": "Tout le monde boit (+1)."}, "2": {"text": "Désigne quelqu’un qui boit (+1)."}, "3":  {"text":"Bois (+1) puis relance le dé et avance du résultat."},
+ "4": {"text": "La personne à ta gauche boit (+1)."}, "5": {"text": "Lance le dé : 1–3 tu bois / 4–6 les autres boivent."}, "6": {"text": "Tout le monde boit sauf toi (+1)."}, "7": {"text": "Bois autant de fois que tu as d’oreilles/gommettes."}, "8": {"text": "Pause bien méritée."}, "9": {"text": "Bois (+1) et recule de 7 cases."}, "10": {"text": "Le proprio du jeu boit 2 fois (+2)."}, "11": {"text": "Les filles boivent (+1)."}, "12": {"text": "Tout le monde recule d’1 case et fait l’action de la nouvelle case."}, "13": {"text":"Bois (+1) puis relance le dé et avance du résultat."}, "14": {"text": "Bois 3 fois (+3) OU retourne à la case 8."}, "15": {"text": "Lance le dé et bois le nombre de fois indiqué."}, "16": {"text": "Désigne 3 joueurs qui boivent (+1 chacun)."}, "17": {"text": "Les joueurs en avance sur toi boivent (+1)."}, "18": {"text": "Les mecs boivent (+1)."}, "19": {"text":"Bois (+1) puis relance le dé et avance du résultat."}, "20": {"text": "Désigne 1 fille qui boit 2 fois (+2)."}, "21": {"text": "Retourne à la case 15 (demi-tour)."}, "22": {"text": "Tout le monde lance le dé : celui qui fait 6 retourne au départ (+1 automatique au départ)."}, "23": {"text": "Le plus proche de la fin boit (+1)."}, "24": {"text": "Désigne un mec qui boit 2 fois (+2)."}, "25": {"text": "Désigne 2 joueurs qui boivent (+1 chacun)."}, "26": {"text": "Passe ton tour."}, "27": {"text": "Lance le dé, bois le nombre indiqué puis recule du même nombre."}, "28": {"text": "Trinque avec le proprio (+1 toi +1 proprio)."}, "29": {"text": "Pause bien méritée."}, "30": {"text": "Santé ! Tout le monde boit avec toi (+1). Si tu arrives à lire : retour départ (+1 automatique)."}, "31": {"text": "FINISH 🏁 — fin de partie 🎉"}};
+</script>
+<script src="app.js"></script>
+    <!-- 🎵 Musique de fond -->
+  <audio id="bgm" src="bibipero_music.mp3" loop preload="auto"></audio>
+<audio id="sfx6" src="sfx_6.mp3" preload="auto"></audio>
+<audio id="sfxStart" src="sfx_start.mp3" preload="auto"></audio>
+<audio id="sfxFinish" src="sfx_finish.mp3" preload="auto"></audio>
+
+  <div id="musicCtrl" style="position:fixed;right:12px;bottom:12px;z-index:9999;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px;
+  display:flex;gap:10px;align-items:center;color:white;font-family:system-ui;">
+    <button id="btnMusic" type="button" style="border:0;border-radius:12px;padding:8px 10px;cursor:pointer">
+      🔇
+    </button>
+    <input id="musicVol" type="range" min="0" max="1" step="0.01" value="0.25" />
+  </div>
+
+  <!-- ✅ UN SEUL chargement -->
+  
+<!-- 🏁 Écran de fin -->
+<div id="endScreen" class="end hidden" role="dialog" aria-modal="true">
+  <div class="end-card">
+    <div class="end-head">
+      <div class="end-title">🏁 Fin de partie</div>
+      <button id="btnEndClose" class="btn secondary">Fermer</button>
+    </div>
+
+    <div class="end-body">
+      <div class="end-winner" id="endWinner">🎉 Vainqueur : —</div>
+
+      <div class="end-sub">🏆 Classement 🍻</div>
+      <div id="endTable"></div>
+
+      <div class="end-actions">
+        <button id="btnEndRestart" class="btn primary">🔁 Rejouer</button>
+        <button id="btnEndResetAll" class="btn danger">♻️ Reset complet</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>
+
